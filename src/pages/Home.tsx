@@ -104,6 +104,8 @@ export default function Home() {
     { key: 'available', label: '空闲' },
     { key: 'pending', label: '已预约' },
     { key: 'active', label: '使用中' },
+    { key: 'expired', label: '已失效' },
+    { key: 'cancelled', label: '已取消' },
   ]
 
   if (!user) {

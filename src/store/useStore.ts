@@ -25,7 +25,7 @@ interface SeatWithStatus {
   row_num: number
   col_num: number
   label: string
-  status: 'available' | 'pending' | 'active'
+  status: 'available' | 'pending' | 'active' | 'expired' | 'cancelled'
 }
 
 interface TimeSlot {
@@ -45,11 +45,17 @@ interface Reservation {
   created_at: string
   checkin_at: string | null
   checkout_at: string | null
+  cancelled_at: string | null
+  expire_reason: string | null
   seat_label: string
   area_name: string
   time_slot_label: string
   start_time: string
   end_time: string
+  username?: string
+  floor_name?: string
+  floor_id?: number
+  area_id?: number
 }
 
 interface AppState {

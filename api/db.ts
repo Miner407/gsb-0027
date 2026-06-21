@@ -106,7 +106,9 @@ export async function initDB() {
       status TEXT NOT NULL DEFAULT 'pending',
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       checkin_at TEXT,
-      checkout_at TEXT
+      checkout_at TEXT,
+      cancelled_at TEXT,
+      expire_reason TEXT
     );
   `);
 

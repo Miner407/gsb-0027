@@ -21,6 +21,10 @@ export default function MyReservations() {
   const statusFilter = useStore((s) => s.statusFilter)
   const setReservations = useStore((s) => s.setReservations)
   const setStatusFilter = useStore((s) => s.setStatusFilter)
+  const setSeats = useStore((s) => s.setSeats)
+  const selectedAreaId = useStore((s) => s.selectedAreaId)
+  const selectedDate = useStore((s) => s.selectedDate)
+  const selectedTimeSlotId = useStore((s) => s.selectedTimeSlotId)
   const navigate = useNavigate()
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
@@ -51,6 +55,17 @@ export default function MyReservations() {
       const json = await res.json()
       if (json.success) {
         await fetchReservations()
+        if (action === 'cancel' && selectedAreaId && selectedDate && selectedTimeSlotId) {
+          try {
+            const seatsRes = await fetch(
+              `/api/seats?areaId=${selectedAreaId}&date=${selectedDate}&timeSlotId=${selectedTimeSlotId}`
+            )
+            const seatsJson = await seatsRes.json()
+            if (seatsJson.success) setSeats(seatsJson.data)
+          } catch {
+            // 忽略座位刷新错误
+          }
+        }
       } else {
         alert(json.error || '操作失败')
       }

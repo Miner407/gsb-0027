@@ -1,5 +1,5 @@
 import { Router, type Request, type Response } from 'express';
-import { queryAll, queryOne, run } from '../db.js';
+import { queryAll, queryOne, run, getDB, saveDB } from '../db.js';
 
 const router = Router();
 
@@ -13,7 +13,7 @@ router.get('/', async (req: Request, res: Response): Promise<void> => {
 
     const reservations = queryAll(
       `SELECT r.id, r.user_id, r.seat_id, r.time_slot_id, r.date, r.status,
-              r.created_at, r.checkin_at, r.checkout_at,
+              r.created_at, r.checkin_at, r.checkout_at, r.cancelled_at, r.expire_reason,
               s.label AS seat_label, s.row_num, s.col_num,
               a.name AS area_name, a.id AS area_id,
               ts.start_time, ts.end_time, ts.label AS time_slot_label
@@ -41,6 +41,20 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
+    const expiredCount = queryOne(
+      `SELECT COUNT(*) as count FROM reservations
+       WHERE user_id = ? AND date = ? AND status = 'expired'`,
+      [userId, date]
+    );
+    if ((expiredCount?.count as number) >= 2) {
+      res.status(403).json({
+        success: false,
+        error: '今日累计超时失效2次，已被限制预约，请明日再试',
+        code: 'BLACKLISTED'
+      });
+      return;
+    }
+
     const existingUser = queryOne(
       `SELECT id FROM reservations
        WHERE user_id = ? AND date = ? AND time_slot_id = ?
@@ -63,14 +77,18 @@ router.post('/', async (req: Request, res: Response): Promise<void> => {
       return;
     }
 
-    run(
+    const db = getDB();
+    db.run(
       `INSERT INTO reservations (user_id, seat_id, time_slot_id, date, status)
        VALUES (?, ?, ?, ?, 'pending')`,
       [userId, seatId, timeSlotId, date]
     );
 
-    const rowIdResult = queryOne<{ id: number }>('SELECT last_insert_rowid() as id');
-    const reservation = queryOne('SELECT * FROM reservations WHERE id = ?', [rowIdResult?.id as number]);
+    const lastIdResult = db.exec('SELECT last_insert_rowid() as id');
+    const lastId = lastIdResult[0].values[0][0] as number;
+    saveDB();
+
+    const reservation = queryOne('SELECT * FROM reservations WHERE id = ?', [lastId]);
 
     res.json({ success: true, data: reservation });
   } catch {
@@ -163,7 +181,10 @@ router.put('/:id/cancel', async (req: Request, res: Response): Promise<void> => 
       return;
     }
 
-    run(`UPDATE reservations SET status = 'cancelled' WHERE id = ?`, [Number(id)]);
+    run(
+      `UPDATE reservations SET status = 'cancelled', cancelled_at = datetime('now') WHERE id = ?`,
+      [Number(id)]
+    );
 
     const updated = queryOne('SELECT * FROM reservations WHERE id = ?', [Number(id)]);
     res.json({ success: true, data: updated });
@@ -193,7 +214,10 @@ router.post('/expire-expired', async (req: Request, res: Response): Promise<void
     for (const r of pendingReservations) {
       const slotStart = new Date(`${r.date}T${r.start_time}:00`);
       if (new Date(slotStart.getTime() + fifteenMin) < now) {
-        run(`UPDATE reservations SET status = 'expired' WHERE id = ?`, [r.id]);
+        run(
+          `UPDATE reservations SET status = 'expired', expire_reason = '超时未签到自动失效' WHERE id = ?`,
+          [r.id]
+        );
         expiredCount++;
       }
     }

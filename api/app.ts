@@ -9,6 +9,7 @@ import floorRoutes from './routes/floors.js'
 import seatRoutes from './routes/seats.js'
 import timeslotRoutes from './routes/timeslots.js'
 import reservationRoutes from './routes/reservations.js'
+import adminRoutes from './routes/admin.js'
 
 dotenv.config()
 
@@ -23,6 +24,7 @@ app.use('/api/floors', floorRoutes)
 app.use('/api/seats', seatRoutes)
 app.use('/api/time-slots', timeslotRoutes)
 app.use('/api/reservations', reservationRoutes)
+app.use('/api/admin', adminRoutes)
 
 app.use(
   '/api/health',

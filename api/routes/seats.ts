@@ -14,12 +14,12 @@ router.get('/', async (req: Request, res: Response): Promise<void> => {
 
     const seats = queryAll(
       `SELECT s.id, s.area_id, s.row_num, s.col_num, s.label,
-              CASE WHEN r.id IS NOT NULL THEN r.status ELSE 'available' END AS status
+              COALESCE(r.status, 'available') AS status
        FROM seats s
        LEFT JOIN reservations r ON r.seat_id = s.id
          AND r.date = ?
          AND r.time_slot_id = ?
-         AND r.status IN ('pending', 'active')
+         AND r.status IN ('pending', 'active', 'expired')
        WHERE s.area_id = ?
        ORDER BY s.row_num, s.col_num`,
       [date as string, Number(timeSlotId), Number(areaId)]

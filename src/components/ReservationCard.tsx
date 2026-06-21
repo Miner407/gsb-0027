@@ -90,10 +90,19 @@ export default function ReservationCard({ reservation, onAction }: ReservationCa
         </span>
       </div>
 
-      <div className="flex items-center gap-4 text-xs text-gray-400 mb-3">
-        <span>预约时间: {formatTime(reservation.created_at)}</span>
-        {reservation.checkin_at && <span>签到: {formatTime(reservation.checkin_at)}</span>}
-        {reservation.checkout_at && <span>签退: {formatTime(reservation.checkout_at)}</span>}
+      <div className="space-y-1.5 mb-3">
+        <div className="flex flex-wrap gap-4 text-xs text-gray-400">
+          <span>预约: {formatTime(reservation.created_at)}</span>
+          {reservation.checkin_at && <span>签到: {formatTime(reservation.checkin_at)}</span>}
+          {reservation.checkout_at && <span>签退: {formatTime(reservation.checkout_at)}</span>}
+          {reservation.cancelled_at && <span>取消: {formatTime(reservation.cancelled_at)}</span>}
+        </div>
+        {reservation.status === 'expired' && reservation.expire_reason && (
+          <div className="flex items-center gap-1.5 text-xs text-red-500 bg-red-50 px-2 py-1 rounded inline-block">
+            <AlertTriangle className="w-3 h-3" />
+            失效原因: {reservation.expire_reason}
+          </div>
+        )}
       </div>
 
       {(reservation.status === 'pending' || reservation.status === 'active') && (

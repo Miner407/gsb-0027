@@ -44,6 +44,20 @@ export default function Navbar() {
         >
           我的预约
         </NavLink>
+        {user?.username === 'admin' && (
+          <NavLink
+            to="/admin"
+            className={({ isActive }) =>
+              `px-4 py-[18px] text-sm font-medium transition-colors border-b-2 ${
+                isActive
+                  ? 'border-accent text-accent'
+                  : 'border-transparent text-white/80 hover:text-white hover:border-white/30'
+              }`
+            }
+          >
+            管理中心
+          </NavLink>
+        )}
       </div>
 
       <div className="ml-auto flex items-center gap-3">

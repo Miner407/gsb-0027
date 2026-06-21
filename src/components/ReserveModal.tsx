@@ -61,7 +61,11 @@ export default function ReserveModal() {
           setMessage(null)
         }, 800)
       } else {
-        setMessage({ type: 'error', text: json.error || '预约失败，请重试' })
+        let errorText = json.error || '预约失败，请重试'
+        if (json.code === 'BLACKLISTED') {
+          errorText = json.error
+        }
+        setMessage({ type: 'error', text: errorText })
       }
     } catch {
       setMessage({ type: 'error', text: '网络错误，请检查连接' })

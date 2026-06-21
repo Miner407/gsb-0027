@@ -28,6 +28,18 @@ const statusConfig: Record<string, { bg: string; border: string; text: string; l
     text: 'text-amber-700',
     label: '使用中',
   },
+  expired: {
+    bg: 'bg-red-100',
+    border: 'border-red-400',
+    text: 'text-red-700',
+    label: '已失效',
+  },
+  cancelled: {
+    bg: 'bg-gray-100',
+    border: 'border-gray-400',
+    text: 'text-gray-700',
+    label: '已取消',
+  },
 }
 
 export default function SeatMatrix({ seats, rowCount, colCount, statusFilter, onSeatClick }: SeatMatrixProps) {
@@ -42,6 +54,8 @@ export default function SeatMatrix({ seats, rowCount, colCount, statusFilter, on
     if (statusFilter === 'available') return seat.status === 'available'
     if (statusFilter === 'pending') return seat.status === 'pending'
     if (statusFilter === 'active') return seat.status === 'active'
+    if (statusFilter === 'expired') return seat.status === 'expired'
+    if (statusFilter === 'cancelled') return seat.status === 'cancelled'
     return true
   }
 
